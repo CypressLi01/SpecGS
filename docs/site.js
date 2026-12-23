@@ -12,7 +12,7 @@ function slide() {
 }
 range.addEventListener('input', slide);
 slide();
-let chosen = 'downtown';
+let chosen = $('[data-image][aria-pressed="true"]').dataset.image;
 for (const btn of document.querySelectorAll('[data-image]')) {
   btn.onclick = async () => {
     const id = chosen = btn.dataset.image;
