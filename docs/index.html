@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpecGS — Frequency–Spatial Support Coupled Gaussian Splatting for Memory-Efficient Large-Scale Scene Reconstruction</title>
+<meta name="description" content="SpecGS uses local image frequencies to guide Gaussian support and densification for large-scale urban reconstruction on a single GPU.">
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<header>
+<nav aria-label="On this page">
+<a class="logo" href="#top"><img src="assets/mark.svg" alt="">SpecGS</a>
+<div class="navlinks"><a href="#comparison">Comparison</a><a href="#abstract">Abstract</a><a href="#pipeline">Pipeline</a><a href="#results">Results</a></div>
+<a class="repo" href="https://github.com/CypressLi01/SpecGS" target="_blank" rel="noopener" title="Open the private repository on GitHub">
+<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.7 11.7 0 0 0 8.3 23.3c.6.1.8-.25.8-.56v-2.2c-3.3.7-4-1.4-4-1.4-.54-1.35-1.32-1.71-1.32-1.71-1.07-.74.08-.72.08-.72 1.18.08 1.8 1.22 1.8 1.22 1.05 1.79 2.76 1.27 3.43.97.1-.76.41-1.27.75-1.56-2.62-.3-5.37-1.31-5.37-5.83 0-1.29.46-2.34 1.21-3.16-.12-.3-.53-1.5.12-3.12 0 0 .99-.32 3.24 1.2a11.4 11.4 0 0 1 5.9 0c2.25-1.52 3.24-1.2 3.24-1.2.65 1.62.24 2.82.12 3.12.75.82 1.21 1.87 1.21 3.16 0 4.53-2.76 5.52-5.39 5.82.43.36.8 1.09.8 2.2v3.22c0 .31.22.66.81.55A11.7 11.7 0 0 0 12 .5Z"/></svg>GitHub <span>Private</span></a>
+</nav>
+</header>
+<main>
+<div class="intro">
+<h1><span>SpecGS</span>: <em>Frequency–Spatial</em> Support Coupled<br class="wide"> Gaussian Splatting for Memory-Efficient<br class="wide"> <em>Large-Scale</em> Scene Reconstruction</h1>
+<div class="authors">
+<div><span>Changbai Li<sup>1*</sup></span><span>Shuo Yang<sup>2*</sup></span><span>Huobin Tan<sup>1,4†</sup></span><span>Linlin Yang<sup>6</sup></span><span>Kaiyao Zhu<sup>1</sup></span></div>
+<div><span>Tongfei Chen<sup>3</sup></span><span>Shuwei Shao<sup>7</sup></span><span>Sheng Xu<sup>6</sup></span><span>Baochang Zhang<sup>3,5</sup></span></div>
+</div>
+<details class="affiliations">
+<summary><span>Beihang University</span><b>·</b><span>Communication University of China</span><b>·</b><span>Shandong University</span><svg aria-hidden="true"><use href="#chevron"/></svg></summary>
+<ol>
+<li>Hangzhou International Innovation Institute, Beihang University</li>
+<li>School of Electronic Information Engineering, Beihang University</li>
+<li>Institute of Artificial Intelligence, Beihang University</li>
+<li>School of Software, Beihang University</li>
+<li>Beihang University Hangzhou Innovation Research Institute, Beihang University</li>
+<li>State Key Laboratory of Media Convergence and Communication, Communication University of China</li>
+<li>Control Science and Engineering, Shandong University</li>
+</ol>
+</details>
+<div class="notes"><span>* Equal contribution</span><span>† Corresponding author <a href="mailto:thbin@buaa.edu.cn">thbin@buaa.edu.cn</a></span></div>
+</div>
+<section id="comparison" aria-label="Interactive rendering comparison">
+<div class="viewer">
+<div class="pair">
+<img class="ours" src="assets/downtown-specgs.jpg" alt="Downtown rooftops rendered by SpecGS" fetchpriority="high">
+<img class="other" src="assets/downtown-3dgs.jpg" alt="Same view rendered by 3DGS" fetchpriority="high">
+<span class="tag left">3DGS</span><span class="tag right">SpecGS</span>
+<div class="divider"><span><svg viewBox="0 0 32 20" aria-hidden="true"><path d="m11 4-6 6 6 6m10-12 6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span></div>
+<input type="range" min="0" max="100" value="50" aria-label="Show more 3DGS on the left or SpecGS on the right">
+</div>
+<button type="button" class="enlarge" aria-label="Expand comparison"><svg aria-hidden="true"><use href="#expand"/></svg></button>
+<div class="scenes" aria-label="Select view" role="group">
+<button type="button" data-image="downtown" aria-pressed="true">Downtown</button>
+<button type="button" data-image="solar" aria-pressed="false">Solar farm</button>
+<button type="button" data-image="rail" aria-pressed="false">Railway</button>
+<button type="button" data-image="campus" aria-pressed="false">Campus</button>
+</div>
+</div>
+<p class="hint">Drag the divider to compare the same view rendered by 3DGS and SpecGS.</p>
+</section>
+<section id="abstract">
+<h2>Abstract</h2>
+<div class="reading">
+<p>Despite the success of 3D Gaussian Splatting (3DGS) in real-time rendering, reconstructing large-scale urban scenes remains challenging. Due to the inherent low-pass nature of Gaussian primitives, capturing high-frequency details (e.g., sharp edges and intricate textures) typically requires excessive primitive densification. Consequently, many existing methods rely on multi-GPU training or scene partitioning to scale reconstruction.</p>
+<p>We propose <strong>SpecGS</strong>, a 3DGS framework that improves scalability through frequency-guided Gaussian adaptation. SpecGS estimates Gaussian-level high-frequency evidence from image-space frequency responses and couples it with spatial-support regulation and densification prioritization, enabling representation capacity to be preferentially allocated to regions requiring fine-detail reconstruction.</p>
+<p>Moreover, to ensure stable optimization at scale, we introduce a three-stage optimization strategy with an Adaptive Convergence Trigger (ACT) that automatically schedules coarse-to-fine resolution progression based on optimization saturation. At the final stage, Difference-of-Gaussian (DoG) supervision further emphasizes high-frequency reconstruction while providing the frequency evidence used for Gaussian adaptation. Experiments on multiple urban datasets demonstrate that SpecGS achieves a favorable quality–efficiency trade-off with significantly fewer primitives and reduced memory consumption, enabling practical city-scale reconstruction on a single GPU.</p>
+</div>
+<figure><a href="assets/teaser.webp"><img loading="lazy" src="assets/teaser.webp" width="2400" height="1097" alt="Multi-GPU approaches alongside single-GPU SpecGS training, followed by CityGS and SpecGS color and depth renders."></a>
+<figcaption><strong>Figure 1.</strong> Single-GPU reconstruction with SpecGS and a comparison of color and depth renderings with CityGS.</figcaption></figure>
+</section>
+<section id="pipeline">
+<h2>Pipeline</h2>
+<p class="reading">The Adaptive Convergence Trigger controls when to increase resolution. At full resolution, a shared frequency score guides the penalty for expanding each Gaussian and where to add new Gaussians.</p>
+<figure><a href="assets/pipeline.webp"><img loading="lazy" src="assets/pipeline.webp" width="2412" height="906" alt="The three-stage SpecGS pipeline, from coarse and intermediate optimization to full-resolution frequency-guided refinement."></a>
+<figcaption><strong>Figure 2.</strong> SpecGS aggregates image-space frequency responses into per-Gaussian scores for support regularization and densification.</figcaption></figure>
+</section>
+<section id="results">
+<h2>Experimental results</h2>
+<p class="tablecaption"><strong>Table 1.</strong> Novel view synthesis on Mill-19 and UrbanScene3D.</p>
+<div class="tabs" role="group" aria-label="Select scene"><button type="button" data-scene="0" aria-pressed="true">Building</button><button type="button" data-scene="1" aria-pressed="false">Rubble</button><button type="button" data-scene="2" aria-pressed="false">Residence</button><button type="button" data-scene="3" aria-pressed="false">Sci-Art</button></div>
+<div class="tablebox" data-scene="0"><table aria-label="Novel view synthesis metrics on four scenes"><thead><tr><th rowspan="2" scope="col">Method</th><th data-s="0" colspan="3" scope="colgroup">Building</th><th data-s="1" colspan="3" scope="colgroup">Rubble</th><th data-s="2" colspan="3" scope="colgroup">Residence</th><th data-s="3" colspan="3" scope="colgroup">Sci-Art</th></tr><tr><th data-s="0" scope="col">SSIM ↑</th><th data-s="0" scope="col">PSNR ↑</th><th data-s="0" scope="col">LPIPS ↓</th><th data-s="1" scope="col">SSIM ↑</th><th data-s="1" scope="col">PSNR ↑</th><th data-s="1" scope="col">LPIPS ↓</th><th data-s="2" scope="col">SSIM ↑</th><th data-s="2" scope="col">PSNR ↑</th><th data-s="2" scope="col">LPIPS ↓</th><th data-s="3" scope="col">SSIM ↑</th><th data-s="3" scope="col">PSNR ↑</th><th data-s="3" scope="col">LPIPS ↓</th></tr></thead><tbody>
+<tr><th scope="row">VastGaussian<sup>†</sup></th><td data-s="0">0.728</td><td data-s="0">21.80</td><td data-s="0">0.225</td><td data-s="1">0.742</td><td data-s="1">25.20</td><td data-s="1">0.264</td><td data-s="2">0.699</td><td data-s="2">21.01</td><td data-s="2">0.261</td><td data-s="3">0.761</td><td data-s="3" class="r3" title="Third">22.64</td><td data-s="3">0.261</td></tr>
+<tr><th scope="row">3DGS</th><td data-s="0">0.738</td><td data-s="0" class="r3" title="Third">22.53</td><td data-s="0" class="r3" title="Third">0.214</td><td data-s="1">0.725</td><td data-s="1">25.51</td><td data-s="1">0.316</td><td data-s="2">0.745</td><td data-s="2" class="r2" title="Second">22.36</td><td data-s="2">0.247</td><td data-s="3">0.791</td><td data-s="3" class="r2" title="Second">24.13</td><td data-s="3">0.262</td></tr>
+<tr><th scope="row">DoGaussian</th><td data-s="0">0.759</td><td data-s="0" class="r2" title="Second">22.73</td><td data-s="0" class="r1" title="Best">0.204</td><td data-s="1">0.765</td><td data-s="1" class="r2" title="Second">25.78</td><td data-s="1">0.257</td><td data-s="2">0.740</td><td data-s="2">21.94</td><td data-s="2">0.244</td><td data-s="3">0.804</td><td data-s="3" class="r1" title="Best">24.42</td><td data-s="3" class="r3" title="Third">0.219</td></tr>
+<tr><th scope="row">CityGaussian</th><td data-s="0" class="r3" title="Third">0.778</td><td data-s="0">21.55</td><td data-s="0">0.246</td><td data-s="1" class="r2" title="Second">0.813</td><td data-s="1" class="r3" title="Third">25.77</td><td data-s="1" class="r2" title="Second">0.228</td><td data-s="2" class="r2" title="Second">0.813</td><td data-s="2" class="r3" title="Third">22.00</td><td data-s="2" class="r3" title="Third">0.211</td><td data-s="3" class="r2" title="Second">0.837</td><td data-s="3">21.39</td><td data-s="3">0.230</td></tr>
+<tr><th scope="row">CityGS-X</th><td data-s="0" class="r2" title="Second">0.781</td><td data-s="0">22.01</td><td data-s="0">0.251</td><td data-s="1" class="r1" title="Best">0.814</td><td data-s="1">25.69</td><td data-s="1" class="r3" title="Third">0.236</td><td data-s="2" class="r3" title="Third">0.789</td><td data-s="2">21.98</td><td data-s="2" class="r2" title="Second">0.205</td><td data-s="3" class="r1" title="Best">0.842</td><td data-s="3">22.21</td><td data-s="3" class="r2" title="Second">0.215</td></tr>
+<tr><th scope="row">PGSR</th><td data-s="0">0.480</td><td data-s="0">16.12</td><td data-s="0">0.573</td><td data-s="1">0.728</td><td data-s="1">23.09</td><td data-s="1">0.334</td><td data-s="2">0.746</td><td data-s="2">20.57</td><td data-s="2">0.289</td><td data-s="3">0.799</td><td data-s="3">19.72</td><td data-s="3">0.275</td></tr>
+<tr><th scope="row">CityGaussianV2</th><td data-s="0">0.650</td><td data-s="0">19.07</td><td data-s="0">0.397</td><td data-s="1">0.720</td><td data-s="1">23.75</td><td data-s="1">0.322</td><td data-s="2">0.769</td><td data-s="2">21.15</td><td data-s="2">0.234</td><td data-s="3">0.810</td><td data-s="3">20.66</td><td data-s="3">0.266</td></tr>
+<tr><th scope="row">SpecGS (Ours)</th><td data-s="0" class="r1" title="Best">0.804</td><td data-s="0" class="r1" title="Best">22.84</td><td data-s="0" class="r2" title="Second">0.210</td><td data-s="1" class="r3" title="Third">0.801</td><td data-s="1" class="r1" title="Best">25.85</td><td data-s="1" class="r1" title="Best">0.210</td><td data-s="2" class="r1" title="Best">0.825</td><td data-s="2" class="r1" title="Best">22.51</td><td data-s="2" class="r1" title="Best">0.205</td><td data-s="3" class="r3" title="Third">0.815</td><td data-s="3">22.62</td><td data-s="3" class="r1" title="Best">0.208</td></tr>
+</tbody></table></div>
+<div class="tablenote"><div><span class="r1">Best</span> <span class="r2">Second</span> <span class="r3">Third</span></div><span>↑ Higher is better &nbsp; ↓ Lower is better</span></div>
+<p class="footnote">† VastGaussian was evaluated without decoupled appearance encoding.</p>
+</section>
+</main>
+<footer><span>SpecGS</span><a href="mailto:thbin@buaa.edu.cn">Contact</a><a href="#top">Back to top ↑</a></footer>
+<dialog id="lightbox" aria-label="Enlarged figure"><button class="close" aria-label="Close enlarged figure">×</button><div class="canvas"></div></dialog>
+</body>
+</html>
